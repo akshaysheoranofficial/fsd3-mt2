@@ -1,9 +1,10 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Dashboard from "./pages/Dashboard";
 import SubmitComplaint from "./pages/SubmitComplaint";
 import Complaints from "./pages/Complaints";
 import ComplaintDetails from "./pages/ComplaintDetails";
+import NotFound from "./pages/NotFound";
 
 function Footer() {
   return (
@@ -27,7 +28,7 @@ function App() {
           <Route path="/submit" element={<SubmitComplaint />} />
           <Route path="/complaints" element={<Complaints />} />
           <Route path="/complaints/:id" element={<ComplaintDetails />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
       <Footer />
