@@ -1,16 +1,38 @@
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import ComplaintList from "../components/ComplaintList";
 import { CATEGORIES, STATUSES, getComplaints } from "../services/complaint.service";
 
 function Complaints() {
+  const [searchParams] = useSearchParams();
   const [filters, setFilters] = useState({
     rollNumber: "",
     category: "",
     status: "",
+    sort: "desc",
   });
   const [complaints, setComplaints] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    setFilters((prev) => {
+      const next = {
+        ...prev,
+        rollNumber: searchParams.get("rollNumber") || "",
+        category: searchParams.get("category") || "",
+        status: searchParams.get("status") || "",
+      };
+      if (
+        prev.rollNumber === next.rollNumber &&
+        prev.category === next.category &&
+        prev.status === next.status
+      ) {
+        return prev;
+      }
+      return next;
+    });
+  }, [searchParams]);
 
   const loadComplaints = useCallback(async (activeFilters) => {
     setLoading(true);
@@ -39,13 +61,14 @@ function Complaints() {
   };
 
   const resetFilters = () => {
-    setFilters({ rollNumber: "", category: "", status: "" });
+    setFilters({ rollNumber: "", category: "", status: "", sort: "desc" });
   };
 
   const hasFilters =
     filters.rollNumber.trim() !== "" ||
     filters.category !== "" ||
-    filters.status !== "";
+    filters.status !== "" ||
+    filters.sort !== "desc";
 
   return (
     <section>
@@ -103,6 +126,19 @@ function Complaints() {
                   {status}
                 </option>
               ))}
+            </select>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="filter-sort">Sort By</label>
+            <select
+              id="filter-sort"
+              name="sort"
+              value={filters.sort}
+              onChange={handleFilterChange}
+            >
+              <option value="desc">Newest First</option>
+              <option value="asc">Oldest First</option>
             </select>
           </div>
 
