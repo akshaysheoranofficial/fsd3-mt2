@@ -53,8 +53,17 @@ exports.createComplaint = async (req, res, next) => {
 
 exports.getComplaints = async (req, res, next) => {
   try {
-    const { rollNumber, category, status } = req.query;
+    const { rollNumber, category, status, sort } = req.query;
     const filter = {};
+
+    if (sort !== undefined && sort !== "") {
+      if (!["asc", "desc"].includes(sort)) {
+        return res
+          .status(400)
+          .json({ message: "Sort must be either 'asc' or 'desc'" });
+      }
+    }
+    const sortOrder = sort === "asc" ? 1 : -1;
 
     if (rollNumber !== undefined && rollNumber !== "") {
       filter.rollNumber = {
@@ -81,7 +90,9 @@ exports.getComplaints = async (req, res, next) => {
       filter.status = status;
     }
 
-    const complaints = await Complaint.find(filter).sort({ createdAt: -1 });
+    const complaints = await Complaint.find(filter).sort({
+      createdAt: sortOrder,
+    });
 
     res.status(200).json({ count: complaints.length, complaints });
   } catch (error) {
