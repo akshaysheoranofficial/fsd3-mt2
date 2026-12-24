@@ -36,6 +36,8 @@ Full Stack Development practical examination project. A web application that all
 - View complete complaint details.
 - Search complaints by roll number.
 - Filter complaints by category and status.
+- Filter state is synced with the URL query string (`/complaints?status=Pending`).
+- Sort complaints by newest first or oldest first.
 
 ### Module 2: Complaint Status Management
 - Update complaint status to `Pending`, `In Progress`, or `Resolved`.
@@ -47,6 +49,15 @@ Full Stack Development practical examination project. A web application that all
 - Pending complaints.
 - In-progress complaints.
 - Resolved complaints.
+- Each stat card links to the matching filtered complaint list.
+
+### Additional UX and Tooling
+- Responsive layout that works on desktop and mobile.
+- Custom 404 page for unknown routes.
+- Request logging and graceful shutdown in the backend.
+- Idempotent seed script for loading sample complaints.
+- Render Blueprint (`render.yaml`) and root helper npm scripts.
+- Detailed validation messages and proper HTTP status codes for all APIs.
 
 ## Screenshots
 
@@ -57,6 +68,8 @@ Full Stack Development practical examination project. A web application that all
 | All Complaints | Complaint Details |
 | --- | --- |
 | ![All Complaints](screenshots/all-complaints.png) | ![Complaint Details](screenshots/complaint-details.png) |
+
+<img src="screenshots/not-found.png" alt="404 Page Not Found" width="600" />
 
 The footer on every page displays the student name and roll number:
 
@@ -81,7 +94,8 @@ fsd3-mt2/
 │   │   │   ├── Dashboard.jsx
 │   │   │   ├── SubmitComplaint.jsx
 │   │   │   ├── Complaints.jsx
-│   │   │   └── ComplaintDetails.jsx
+│   │   │   ├── ComplaintDetails.jsx
+│   │   │   └── NotFound.jsx
 │   │   ├── services/
 │   │   │   ├── complaint.service.js
 │   │   │   └── dashboard.service.js
@@ -102,11 +116,15 @@ fsd3-mt2/
 │   ├── routes/
 │   │   ├── complaint.routes.js
 │   │   └── dashboard.routes.js
+│   ├── scripts/
+│   │   └── seed.js
 │   ├── .env.example
 │   ├── .gitignore
 │   ├── package.json
 │   └── server.js
-├── screenshots/             # UI screenshots (dashboard, submit, list, details)
+├── screenshots/             # UI screenshots (dashboard, submit, list, details, 404)
+├── package.json             # Root helper scripts
+├── render.yaml              # Render Blueprint deployment config
 └── README.md
 ```
 
@@ -137,7 +155,7 @@ Base URL: `/api`
 | Method | Endpoint | Description |
 | --- | --- | --- |
 | POST | `/api/complaints` | Submit a new complaint |
-| GET | `/api/complaints` | Get all complaints (supports `rollNumber`, `category`, `status` query filters) |
+| GET | `/api/complaints` | Get all complaints (supports `rollNumber`, `category`, `status` filters and `sort`) |
 | GET | `/api/complaints/:id` | Get complaint details |
 | PUT | `/api/complaints/:id` | Update complaint details/status |
 | DELETE | `/api/complaints/:id` | Delete a complaint |
@@ -149,6 +167,9 @@ Base URL: `/api`
 - `rollNumber` - case-insensitive search by roll number
 - `category` - exact category filter
 - `status` - exact status filter (`Pending`, `In Progress`, `Resolved`)
+- `sort` - sort by creation time: `asc` (oldest first) or `desc` (newest first, default)
+
+Example: `GET /api/complaints?status=Pending&category=Laboratory&sort=asc`
 
 Example requests:
 
@@ -217,6 +238,13 @@ npm start
 
 Backend runs on `http://localhost:5000`.
 
+Optional: seed sample complaints (only when the collection is empty):
+
+```bash
+cd backend
+npm run seed
+```
+
 ### 2. Frontend
 
 ```bash
@@ -228,6 +256,19 @@ npm run dev
 
 Frontend runs on `http://localhost:5173`.
 
+### Root helper scripts
+
+From the project root:
+
+```bash
+npm run install:all      # install backend + frontend dependencies
+npm run dev:backend      # start backend with nodemon
+npm run start:backend    # start backend with node
+npm run dev:frontend     # start Vite dev server
+npm run build:frontend   # production build of frontend
+npm run seed             # seed sample complaints into MongoDB
+```
+
 ### 3. Production build (frontend)
 
 ```bash
@@ -237,6 +278,8 @@ npm run preview
 ```
 
 ## Deployment on Render
+
+Both services match the included `render.yaml` Blueprint (`render blueprints validate render.yaml` passes). Secrets such as `MONGO_URI` are configured in the Render dashboard and are never committed.
 
 Two services are used:
 
