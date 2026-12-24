@@ -7,6 +7,17 @@ Full Stack Development practical examination project. A web application that all
 - **Registration Number:** 2500320100145
 - **Repository:** https://github.com/akshaysheoranofficial/fsd3-mt2
 
+## Live Deployment (Render)
+
+| Service | URL |
+| --- | --- |
+| Frontend (Static Site) | https://fsd3-mt2-frontend.onrender.com |
+| Backend (Web Service) | https://fsd3-mt2-backend.onrender.com |
+| Backend Health Check | https://fsd3-mt2-backend.onrender.com/api/health |
+| Dashboard API | https://fsd3-mt2-backend.onrender.com/api/dashboard |
+
+> Render free instances may take 30-50 seconds to wake up after a period of inactivity.
+
 ## Technology Stack
 
 | Layer | Technology |
@@ -95,6 +106,7 @@ fsd3-mt2/
 │   ├── .gitignore
 │   ├── package.json
 │   └── server.js
+├── screenshots/             # UI screenshots (dashboard, submit, list, details)
 └── README.md
 ```
 
