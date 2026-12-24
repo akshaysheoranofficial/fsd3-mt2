@@ -1,6 +1,7 @@
 require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
+const mongoose = require("mongoose");
 const connectDB = require("./config/db");
 const complaintRoutes = require("./routes/complaint.routes");
 const dashboardRoutes = require("./routes/dashboard.routes");
@@ -18,6 +19,17 @@ app.use(
     origin: allowedOrigins.length > 0 ? allowedOrigins : true,
   })
 );
+
+app.use((req, res, next) => {
+  const startedAt = Date.now();
+  res.on("finish", () => {
+    console.log(
+      `${req.method} ${req.originalUrl} ${res.statusCode} ${Date.now() - startedAt}ms`
+    );
+  });
+  next();
+});
+
 app.use(express.json({ limit: "1mb" }));
 
 app.get("/", (req, res) => {
@@ -56,9 +68,31 @@ app.use((error, req, res, next) => {
 const startServer = async () => {
   try {
     await connectDB();
-    app.listen(PORT, () => {
+    const server = app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
     });
+
+    const shutdown = (signal) => {
+      console.log(`${signal} received, shutting down gracefully...`);
+      server.close(async () => {
+        try {
+          await mongoose.connection.close();
+          console.log("MongoDB connection closed");
+        } catch (error) {
+          console.error("Failed to close MongoDB connection:", error.message);
+        } finally {
+          process.exit(0);
+        }
+      });
+
+      setTimeout(() => {
+        console.error("Forced shutdown after timeout");
+        process.exit(1);
+      }, 10000).unref();
+    };
+
+    process.on("SIGINT", () => shutdown("SIGINT"));
+    process.on("SIGTERM", () => shutdown("SIGTERM"));
   } catch (error) {
     console.error("Failed to start server:", error.message);
     process.exit(1);
