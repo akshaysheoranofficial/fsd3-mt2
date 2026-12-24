@@ -3,10 +3,10 @@ import { Link } from "react-router-dom";
 import { getDashboardStats } from "../services/dashboard.service";
 
 const statCards = [
-  { key: "total", label: "Total Complaints", className: "stat-total" },
-  { key: "pending", label: "Pending", className: "stat-pending" },
-  { key: "inProgress", label: "In Progress", className: "stat-in-progress" },
-  { key: "resolved", label: "Resolved", className: "stat-resolved" },
+  { key: "total", label: "Total Complaints", className: "stat-total", to: "/complaints" },
+  { key: "pending", label: "Pending", className: "stat-pending", to: "/complaints?status=Pending" },
+  { key: "inProgress", label: "In Progress", className: "stat-in-progress", to: "/complaints?status=In%20Progress" },
+  { key: "resolved", label: "Resolved", className: "stat-resolved", to: "/complaints?status=Resolved" },
 ];
 
 function Dashboard() {
@@ -67,10 +67,14 @@ function Dashboard() {
         <>
           <div className="stats-grid">
             {statCards.map((card) => (
-              <div key={card.key} className={`stat-card ${card.className}`}>
+              <Link
+                key={card.key}
+                to={card.to}
+                className={`stat-card ${card.className}`}
+              >
                 <span className="stat-label">{card.label}</span>
                 <span className="stat-value">{stats[card.key]}</span>
-              </div>
+              </Link>
             ))}
           </div>
 
